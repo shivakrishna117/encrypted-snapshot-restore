@@ -1,0 +1,75 @@
+== 2026-11-01T10:28:02Z Key Vault latency (in-region, managed identity)
+azure: client init 155 ms, first wrap 1165 ms, first unwrap 411.8 ms, warm unwrap median 30.4 ms (p95 201.2) -> /home/azureuser/securesnap/results/kv_latency_azure_vm.csv
+== base snapshot sealed under the Key Vault KEK
+encrypted 65536 pages in 40.6 ms (4 threads), id 4c57d73f318d976999600f2972eb4d12
+signing key pair written to /home/azureuser/fc/ss/keys
+snapshot created in 2560 ms
+fn v1 sealed with KEK backend azure
+snapshot ready in /home/azureuser/fc/ss/base
+recorded working set: 17801 pages (69.5 MiB); restore: {'mode': 'plain-lazy', 'threads': 1, 'spin': False, 'cpus': '', 'dropped_connects': 0, 'gate': 'none', 'load_ms': 4.508453999960693, 'first_resp_ms': 69.58373999998457, 'ready_ms': 69.60113999997475, 'touch_ms': 1031.882357000029, 'guest_touch_ms': 1029.764, 'touch2_ms': 9.38301399997954, 'total_ms': 1101.4834970000038, 'checksum': 2083590, 'handler_rc': 0, 'faults': 17801, 'eexist': 0, 'setup_ms': 0.0003, 'fault_us_avg': 4.661070557833829, 'decrypt_ms': 0.0, 'prefetched': 0, 'integrity_failure_page': None}
+== correctness: gate tests, security tests (7 attacks)
+PASS  no-gate       invoke -> NOTREADY, gate state sealed
+PASS  secret-first  secret -> REFUSED gate sealed, invoke -> NOTREADY
+PASS  kernel-only   invoke -> NOTREADY
+PASS  full-gate     invoke served, gate 12.55 ms (guest reseed 10.03 ms), ready 91.5 ms after load
+PASS  two-clones    ids 08c2ffcadb3d462d / 83f10c562acf4d04
+
+5/5 checks passed
+encrypted 65536 pages in 40.1 ms (4 threads), id e5ff7f4adc2f59049c9ed3d64c092ac2
+PASS  baseline       restored, checksum 2083590, unwrap 555.7 ms
+enc-lazy      tampered page 57696: DETECTED (handler rc 3, reported page 57696, guest: guest closed the connection on 'touch')
+enc-eager     tampered page 57696: DETECTED (handler rc 3, reported page 57696, guest: Firecracker exited (rc -9) before the guest answered)
+enc-prefetch  tampered page 57696: DETECTED (handler rc 3, reported page 57696, guest: Remote end closed connection without response)
+PASS  manifest-edit  control plane: manifest signature is invalid
+PASS  manifest-edit  handler rc 4: refusing snapshot: manifest rejected: manifest signature is invalid
+PASS  wrong-name     handler rc 4: refusing snapshot: snapshot is for "fn", expected "other"
+fn v2 sealed with KEK backend azure
+PASS  rollback       handler rc 4: refusing snapshot: rollback: snapshot version 1 < required 2
+PASS  wrong-key      handler rc 3: page 0 failed AES-GCM verification; refusing to map it, killing Firecracker
+PASS  new-version    v2 restores, checksum 2083590
+
+7/7 checks passed
+== restore modes, 1 handler thread
+
+mode           first_resp     touch     total  faults  (medians, ms)
+file                34.78    106.74    141.58       0
+plain-eager        127.30     98.91    225.64       0
+plain-lazy          48.50    903.67    953.60   17802
+enc-eager          234.58     98.83    333.84       0
+enc-lazy            49.22    900.76    949.26   17802
+enc-prefetch        81.56     99.52    181.79       2
+== encrypted modes, 3 handler threads
+
+mode           first_resp     touch     total  faults  (medians, ms)
+enc-eager          172.13     98.96    271.10       0
+enc-prefetch        63.62     99.98    163.03       2
+== with the full reseed gate
+
+mode           first_resp     touch     total  faults  (medians, ms)
+file                37.68    107.52    160.01       0
+enc-prefetch        81.44     99.49    193.31     309
+== A3 clone duplicates (1000 per level)
+none    urandom dup 0.000 (1000 distinct)  py_random dup 1.000 (1 distinct)  openssl dup 1.000 (1 distinct)  instance_id dup 1.000 (1 distinct)  invoke served 0
+kernel  urandom dup 0.000 (1000 distinct)  py_random dup 1.000 (1 distinct)  openssl dup 1.000 (1 distinct)  instance_id dup 1.000 (1 distinct)  invoke served 0
+full    urandom dup 0.000 (1000 distinct)  py_random dup 0.000 (1000 distinct)  openssl dup 0.000 (1000 distinct)  instance_id dup 0.000 (1000 distinct)  invoke served 1000
+wrote results/clone_dups_azure.csv and _raw.csv
+== A1 secret scanner
+sec_baked    plain     known 100/100  pattern 100/100  (275 copies in memory)
+sec_baked    encrypted known   0/100  pattern   0/100  (0 copies in memory)
+sec_wiped    plain     known 100/100  pattern 100/100  (175 copies in memory)
+sec_wiped    encrypted known   0/100  pattern   0/100  (0 copies in memory)
+wrote /home/azureuser/securesnap/results/secret_scan_azure.csv
+== A2 fault injection (10k, offline)
+class             trials detected missed    sig  merkle   page
+control             1112        0   1112      0       0      0
+ct_bitflip          1111     1111      0      0       0   1111
+ct_overwrite        1111     1111      0      0       0   1111
+tag_bitflip         1111     1111      0      0    1111   1111
+page_swap           1111     1111      0      0    1111   1111
+cross_snapshot      1111     1111      0      0    1111   1111
+version_replay      1111     1111      0      0    1111   1111
+zero_page           1111     1111      0      0    1111   1111
+manifest_bitflip    1111     1111      0   1111       0      0
+clean pages: 0 of 131072 rejected (0.1 s); campaign 316.6 s
+wrote ../results/fault_injection_azure.csv
+== 2026-11-01T10:39:45Z done

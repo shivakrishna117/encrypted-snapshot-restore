@@ -1,0 +1,68 @@
+== 2026-11-01T13:31:04Z function rootfs
+wrote /home/azureuser/fc/rootfs-fn.ext4
+== base snapshot under the Key Vault KEK + correctness
+snapshot ready in /home/azureuser/fc/ss/base
+recorded working set: 17951 pages (70.1 MiB); restore: {'mod
+5/5 checks passed
+7/7 checks passed
+== restore modes
+mode           first_resp     touch     total  faults  (medians, ms)
+file                33.60    105.26    139.15       0
+plain-eager        123.47     97.46    220.87       0
+plain-lazy          47.26    857.89    905.27   17948
+enc-eager          221.17     97.51    318.56       0
+enc-lazy            47.32    858.00    904.87   17948
+enc-prefetch        83.88     98.43    182.17       1
+mode           first_resp     touch     total  faults  (medians, ms)
+enc-eager          166.54     98.41    266.74       0
+enc-prefetch        63.26     99.37    162.95       1
+mode           first_resp     touch     total  faults  (medians, ms)
+file                35.45    107.16    157.72       0
+enc-prefetch        74.62     97.84    185.58     314
+== cold start breakdown
+config                     unwrap    start     load   resume     gate  request      e2e   (medians, ms)
+baseline                      0.0      3.0      5.1     32.0      0.0     89.0    129.3
+secure                       39.0     24.2      9.7     12.5      9.6     37.3    134.0
+secure+cache                  0.3     23.0      9.6     12.2      9.6     37.2     92.2
+secure+cache (pre-fix)        0.3     23.1      9.4     12.4      9.6     37.3     92.6
+handler startup (medians, ms): secure: manifest 0.1 merkle 11.5 map 0.0 buffers 4.6 total 17.8  secure+cache: manifest 0.1 merkle 10.8 map 0.0 buffers 4.6 total 16.9  secure+cache (pre-fix): manifest 0.1 merkle 10.8 map 0.2 buffers 4.6 total 17.1
+outputs identical: True; wrote /home/azureuser/securesnap/results/coldstart_azure.csv
+== workloads
+built json: working set small 1770 pages, large 9846 pages (26 s)
+  json  small warm    2.7 ms | file     19 ms (    0 f)  enc-eager      4 ms (    0 f)  enc-lazy     21 ms ( 1768 f)  enc-prefetch:small      4 ms (    2 f)  enc-prefetch:large      4 ms (    1 f)  | outputs identical: True
+  json  large warm  337.7 ms | file    509 ms (    0 f)  enc-eager    381 ms (    0 f)  enc-lazy    659 ms ( 9848 f)  enc-prefetch:small    641 ms ( 8076 f)  enc-prefetch:large    396 ms (    3 f)  | outputs identical: True
+built image: working set small 3255 pages, large 13545 pages (25 s)
+  image small warm   30.5 ms | file     88 ms (    0 f)  enc-eager     38 ms (    0 f)  enc-lazy     95 ms ( 3256 f)  enc-prefetch:small     38 ms (    2 f)  enc-prefetch:large     38 ms (    1 f)  | outputs identical: True
+  image large warm  384.0 ms | file    539 ms (    0 f)  enc-eager    449 ms (    0 f)  enc-lazy    764 ms (13542 f)  enc-prefetch:small    701 ms (10289 f)  enc-prefetch:large    451 ms (    1 f)  | outputs identical: True
+built ml: working set small 4063 pages, large 4805 pages (23 s)
+  ml    small warm   12.7 ms | file    136 ms (    0 f)  enc-eager     25 ms (    0 f)  enc-lazy    140 ms ( 4038 f)  enc-prefetch:small     27 ms (    0 f)  enc-prefetch:large     27 ms (    4 f)  | outputs identical: True
+  ml    large warm   28.8 ms | file    164 ms (    0 f)  enc-eager     46 ms (    0 f)  enc-lazy    198 ms ( 4805 f)  enc-prefetch:small     88 ms (  749 f)  enc-prefetch:large     48 ms (    0 f)  | outputs identical: True
+wrote 300 rows to /home/azureuser/securesnap/results/workloads_azure.csv
+== sweeps
+built m256 w8: 3408 WS pages (28 s)
+  m256 w8: file 51  plain-eager 172  plain-lazy 155  enc-eager 275  enc-lazy 160  enc-prefetch 40
+built m256 w32: 9626 WS pages (20 s)
+  m256 w32: file 91  plain-eager 210  plain-lazy 482  enc-eager 310  enc-lazy 478  enc-prefetch 107
+built m256 w64: 17843 WS pages (27 s)
+  m256 w64: file 143  plain-eager 247  plain-lazy 905  enc-eager 350  enc-lazy 906  enc-prefetch 189
+built m256 w128: 35910 WS pages (26 s)
+  m256 w128: file 248  plain-eager 355  plain-lazy 1830  enc-eager 444  enc-lazy 1820  enc-prefetch 354
+built m512 w64: 17861 WS pages (17 s)
+  m512 w64: file 146  plain-eager 333  plain-lazy 902  enc-eager 526  enc-lazy 901  enc-prefetch 190
+built m1024 w64: 17842 WS pages (22 s)
+  m1024 w64: file 147  plain-eager 616  plain-lazy 903  enc-eager 990  enc-lazy 901  enc-prefetch 187
+wrote 360 rows to /home/azureuser/securesnap/results/sweep_azure.csv
+== fault injection
+class             trials detected missed    sig  merkle   page
+control             1112        0   1112      0       0      0
+ct_bitflip          1111     1111      0      0       0   1111
+ct_overwrite        1111     1111      0      0       0   1111
+tag_bitflip         1111     1111      0      0    1111   1111
+page_swap           1111     1111      0      0    1111   1111
+cross_snapshot      1111     1111      0      0    1111   1111
+version_replay      1111     1111      0      0    1111   1111
+zero_page           1111     1111      0      0    1111   1111
+manifest_bitflip    1111     1111      0   1111       0      0
+clean pages: 0 of 131072 rejected (0.1 s); campaign 27.0 s
+wrote ../results/fault_injection_azure.csv
+== 2026-11-01T13:43:09Z FINAL_DONE

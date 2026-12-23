@@ -1,0 +1,141 @@
+== 2026-11-14T16:16:14Z function rootfs
+wrote /home/azureuser/fc/rootfs-fn.ext4
+== base snapshot under the Key Vault KEK + correctness
+snapshot ready in /home/azureuser/fc/ss/base
+recorded working set: 18182 pages (71.0 MiB); restore: {'mod
+5/5 checks passed
+8/8 checks passed
+== restore modes (DEK cached by the control plane; Key Vault cost is measured in the cold-start run)
+mode            first_resp     touch     total  control       e2e  faults  (medians, ms; e2e = restore requested -> working set touched)
+file                 35.36    105.47    140.94     2.81    143.72       0
+plain-eager         110.77     97.59    208.19    18.79    226.76       0
+plain-lazy           47.30    867.45    914.93     5.50    920.45   17848
+plain-prefetch       49.81     99.26    148.97     6.49    155.40       1
+enc-eager           205.62     97.97    303.65    11.54    314.65       0
+enc-lazy             47.95    867.48    915.59    10.42    926.13   17848
+enc-prefetch         74.42     99.32    173.78    12.69    186.47       0
+== 3 handler threads
+mode            first_resp     touch     total  control       e2e  faults  (medians, ms; e2e = restore requested -> working set touched)
+plain-prefetch       52.82    100.42    153.08     6.56    159.86       1
+enc-eager           168.95     98.78    267.66    11.50    279.34       0
+enc-prefetch         62.77    101.16    163.69    12.53    176.16       0
+== full reseed gate
+mode            first_resp     touch     total  control       e2e  faults  (medians, ms; e2e = restore requested -> working set touched)
+file                 36.68    107.18    157.58     2.82    160.91       0
+plain-prefetch       46.24     99.16    148.44     6.88    155.38       2
+enc-prefetch         69.66     99.07    171.84    11.66    183.48       3
+== handler sleeping in poll() instead of busy-polling
+mode            first_resp     touch     total  control       e2e  faults  (medians, ms; e2e = restore requested -> working set touched)
+file                 35.36    105.55    141.23     2.87    144.07       0
+plain-eager         120.59     98.29    218.73    18.55    236.91       0
+plain-lazy           59.52    887.83    947.01     5.51    952.59   17848
+plain-prefetch       52.15    100.51    152.49     6.73    159.22       1
+enc-eager           217.41     98.15    315.21    11.77    328.01       0
+enc-lazy             59.03    880.44    939.12    10.72    950.40   17847
+enc-prefetch         76.28    100.74    176.93    12.74    190.24       0
+== cold start breakdown
+config                     unwrap    start     load   resume     gate  request      e2e   (medians, ms)
+baseline                      0.0      2.9      5.6     32.9      0.0     93.7    135.5
+plain+prefetch                0.0      6.7      4.2     18.1      0.0     37.9     66.7
+secure                       42.2     14.8      5.8     19.3      3.4     37.0    122.9
+secure+cache                  0.3     14.5      5.7     19.1      3.5     37.2     80.1
+handler startup (medians, ms): secure: manifest 0.1 merkle 6.0 map 0.0 buffers 1.3 total 9.2  secure+cache: manifest 0.1 merkle 6.1 map 0.0 buffers 1.3 total 9.2
+outputs identical: True; wrote /home/azureuser/securesnap/results/coldstart_azure.csv
+== workloads
+built json: working set small 1768 pages, large 9856 pages (18 s)
+  json  small warm    2.4 ms | file     58 ms (    0 f)  plain-prefetch:small     26 ms (    2 f)  plain-prefetch:large     46 ms (    0 f)  enc-eager    422 ms (    0 f)  enc-lazy     86 ms ( 1768 f)  enc-prefetch:small     40 ms (    2 f)  enc-prefetch:large     68 ms (    1 f)  | outputs identical: True
+  json  large warm  339.2 ms | file    554 ms (    0 f)  plain-prefetch:small    661 ms ( 8079 f)  plain-prefetch:large    442 ms (    1 f)  enc-eager    790 ms (    0 f)  enc-lazy    731 ms ( 9851 f)  enc-prefetch:small    682 ms ( 8079 f)  enc-prefetch:large    468 ms (    1 f)  | outputs identical: True
+built image: working set small 3296 pages, large 13684 pages (18 s)
+  image small warm   31.8 ms | file    131 ms (    0 f)  plain-prefetch:small     69 ms (    2 f)  plain-prefetch:large     88 ms (    4 f)  enc-eager    449 ms (    0 f)  enc-lazy    168 ms ( 3272 f)  enc-prefetch:small     78 ms (    3 f)  enc-prefetch:large    116 ms (    4 f)  | outputs identical: True
+  image large warm  391.7 ms | file    588 ms (    0 f)  plain-prefetch:small    709 ms (10388 f)  plain-prefetch:large    505 ms (    8 f)  enc-eager    851 ms (    0 f)  enc-lazy    839 ms (13682 f)  enc-prefetch:small    749 ms (10388 f)  enc-prefetch:large    532 ms (    1 f)  | outputs identical: True
+built ml: working set small 3979 pages, large 4736 pages (23 s)
+  ml    small warm    9.8 ms | file    165 ms (    0 f)  plain-prefetch:small     60 ms (    2 f)  plain-prefetch:large     62 ms (    6 f)  enc-eager    538 ms (    0 f)  enc-lazy    207 ms ( 3768 f)  enc-prefetch:small     69 ms (    2 f)  enc-prefetch:large     74 ms (    6 f)  | outputs identical: True
+  ml    large warm   36.4 ms | file    194 ms (    0 f)  plain-prefetch:small    120 ms (  762 f)  plain-prefetch:large     84 ms (    2 f)  enc-eager    557 ms (    0 f)  enc-lazy    270 ms ( 4734 f)  enc-prefetch:small    132 ms (  762 f)  enc-prefetch:large     94 ms (    1 f)  | outputs identical: True
+wrote 420 rows to /home/azureuser/securesnap/results/workloads_azure.csv
+== sweeps
+built m256 w8: 3415 WS pages (17 s)
+  m256 w8: file 55  plain-eager 176  plain-lazy 162  plain-prefetch 40  enc-eager 264  enc-lazy 173  enc-prefetch 50
+built m256 w32: 9617 WS pages (14 s)
+  m256 w32: file 95  plain-eager 205  plain-lazy 489  plain-prefetch 95  enc-eager 300  enc-lazy 493  enc-prefetch 113
+built m256 w64: 17847 WS pages (15 s)
+  m256 w64: file 153  plain-eager 275  plain-lazy 925  plain-prefetch 167  enc-eager 373  enc-lazy 922  enc-prefetch 198
+built m256 w128: 35670 WS pages (18 s)
+  m256 w128: file 255  plain-eager 378  plain-lazy 1897  plain-prefetch 313  enc-eager 458  enc-lazy 1887  enc-prefetch 364
+built m512 w64: 17848 WS pages (18 s)
+  m512 w64: file 148  plain-eager 352  plain-lazy 971  plain-prefetch 163  enc-eager 529  enc-lazy 975  enc-prefetch 198
+built m1024 w64: 17849 WS pages (22 s)
+  m1024 w64: file 149  plain-eager 660  plain-lazy 931  plain-prefetch 164  enc-eager 1031  enc-lazy 938  enc-prefetch 205
+wrote 420 rows to /home/azureuser/securesnap/results/sweep_azure.csv
+END TO END ms (restore requested -> working set touched), median [IQR]   (handler startup ms in parentheses)
+config                        file           plain-eager            plain-lazy        plain-prefetch             enc-eager              enc-lazy          enc-prefetch
+m256  w8          55 [   1] ( nan)     176 [   2] (  13)     162 [   2] (   0)      40 [   1] (   0)     264 [   2] (   5)     172 [   9] (   4)      50 [   1] (   5)
+m256  w32         95 [   4] ( nan)     205 [   9] (  13)     489 [   6] (   0)      94 [   3] (   1)     299 [   9] (   5)     492 [   5] (   4)     113 [   2] (   6)
+m256  w64        153 [   5] ( nan)     274 [   3] (  13)     923 [  12] (   0)     167 [   3] (   1)     373 [   3] (   5)     922 [   6] (   4)     198 [   2] (   6)
+m256  w128       254 [   2] ( nan)     377 [   4] (  14)    1895 [  23] (   0)     312 [   5] (   2)     458 [   4] (   5)    1884 [  21] (   4)     364 [   3] (   7)
+m512  w64        148 [   6] ( nan)     351 [   4] (  23)     968 [  14] (   0)     163 [   3] (   1)     529 [   4] (   9)     975 [  12] (   8)     198 [   4] (  10)
+m1024 w64        149 [   1] ( nan)     660 [   6] (  47)     927 [  14] (   0)     163 [   2] (   1)    1030 [   4] (  17)     937 [   7] (  16)     204 [   3] (  18)
+
+from snapshot-load start (total_ms; excludes unwrap + handler startup), median [IQR]   (first response ms)
+config                        file           plain-eager            plain-lazy        plain-prefetch             enc-eager              enc-lazy          enc-prefetch
+m256  w8          52 [   1] (  36)     157 [   2] ( 144)     157 [   1] (  48)      34 [   1] (  21)     251 [   1] ( 238)     161 [   8] (  51)      38 [   1] (  25)
+m256  w32         92 [   1] (  37)     186 [  10] ( 136)     484 [   6] (  48)      88 [   4] (  36)     287 [   9] ( 236)     481 [   5] (  49)     100 [   1] (  49)
+m256  w64        149 [   5] (  37)     255 [   3] ( 153)     918 [  12] (  52)     159 [   2] (  57)     361 [   3] ( 259)     910 [   6] (  51)     185 [   2] (  82)
+m256  w128       251 [   2] (  36)     358 [   3] ( 154)    1889 [  23] (  48)     305 [   4] ( 102)     445 [   4] ( 244)    1873 [  21] (  48)     349 [   2] ( 144)
+m512  w64        145 [   6] (  38)     321 [   5] ( 220)     963 [  14] (  49)     157 [   2] (  54)     513 [   4] ( 413)     960 [  11] (  49)     180 [   3] (  78)
+m1024 w64        146 [   1] (  37)     607 [   3] ( 506)     922 [  15] (  49)     157 [   2] (  55)    1005 [   4] ( 905)     914 [   7] (  49)     180 [   3] (  78)
+
+handler detail: faults, µs/fault, decrypt ms, pages prefetched (medians)
+m256  w8    plain-lazy    faults    3414     5.5 µs  decrypt     0.0 ms  prefetched       0  ws_pages 3415
+m256  w8    enc-lazy      faults    3413     6.3 µs  decrypt     6.7 ms  prefetched       0  ws_pages 3415
+m256  w8    enc-prefetch  faults       2     8.8 µs  decrypt     6.8 ms  prefetched    3415  ws_pages 3415
+m256  w8    enc-eager     faults       0     0.0 µs  decrypt   116.1 ms  prefetched       0  ws_pages 3415
+m256  w32   plain-lazy    faults    9617     4.8 µs  decrypt     0.0 ms  prefetched       0  ws_pages 9617
+m256  w32   enc-lazy      faults    9617     6.0 µs  decrypt    17.9 ms  prefetched       0  ws_pages 9617
+m256  w32   enc-prefetch  faults       0     3.9 µs  decrypt    18.3 ms  prefetched    9617  ws_pages 9617
+m256  w32   enc-eager     faults       0     0.0 µs  decrypt   117.4 ms  prefetched       0  ws_pages 9617
+m256  w64   plain-lazy    faults   17846     4.8 µs  decrypt     0.0 ms  prefetched       0  ws_pages 17847
+m256  w64   enc-lazy      faults   17846     6.1 µs  decrypt    35.2 ms  prefetched       0  ws_pages 17847
+m256  w64   enc-prefetch  faults       1     9.6 µs  decrypt    34.9 ms  prefetched   17847  ws_pages 17847
+m256  w64   enc-eager     faults       0     0.0 µs  decrypt   125.8 ms  prefetched       0  ws_pages 17847
+m256  w128  plain-lazy    faults   35640     4.8 µs  decrypt     0.0 ms  prefetched       0  ws_pages 35670
+m256  w128  enc-lazy      faults   35638     5.9 µs  decrypt    61.7 ms  prefetched       0  ws_pages 35670
+m256  w128  enc-prefetch  faults       0     0.0 µs  decrypt    62.0 ms  prefetched   35670  ws_pages 35670
+m256  w128  enc-eager     faults       0     0.0 µs  decrypt   111.7 ms  prefetched       0  ws_pages 35670
+m512  w64   plain-lazy    faults   17848     4.6 µs  decrypt     0.0 ms  prefetched       0  ws_pages 17848
+m512  w64   enc-lazy      faults   17849     5.9 µs  decrypt    31.2 ms  prefetched       0  ws_pages 17848
+m512  w64   enc-prefetch  faults       0     4.4 µs  decrypt    31.4 ms  prefetched   17848  ws_pages 17848
+m512  w64   enc-eager     faults       0     0.0 µs  decrypt   221.3 ms  prefetched       0  ws_pages 17848
+m1024 w64   plain-lazy    faults   17848     4.7 µs  decrypt     0.0 ms  prefetched       0  ws_pages 17849
+m1024 w64   enc-lazy      faults   17848     5.9 µs  decrypt    31.1 ms  prefetched       0  ws_pages 17849
+m1024 w64   enc-prefetch  faults       0     4.6 µs  decrypt    31.5 ms  prefetched   17849  ws_pages 17849
+m1024 w64   enc-eager     faults       0     0.0 µs  decrypt   474.4 ms  prefetched       0  ws_pages 17849
+
+P2 enc-lazy / plain-lazy: m256w8 1.03, m256w32 1.00, m256w64 0.99, m256w128 0.99, m512w64 1.00, m1024w64 0.99
+P3 enc-eager - plain-eager (ms): m256w8 94, m256w32 101, m256w64 106, m256w128 88, m512w64 192, m1024w64 398
+P5 enc-prefetch / file, from load start: m256w8 0.74, m256w32 1.09, m256w64 1.24, m256w128 1.39, m512w64 1.24, m1024w64 1.23
+P5 enc-prefetch / file, END TO END: m256w8 0.92, m256w32 1.19, m256w64 1.30, m256w128 1.43, m512w64 1.34, m1024w64 1.37
+P6 enc-prefetch / plain-prefetch, END TO END: m256w8 1.26 (+10 ms), m256w32 1.19 (+18 ms), m256w64 1.19 (+32 ms), m256w128 1.16 (+51 ms), m512w64 1.21 (+35 ms), m1024w64 1.25 (+41 ms)
+P7 plain-prefetch / file, END TO END: m256w8 0.73, m256w32 1.00, m256w64 1.09, m256w128 1.23, m512w64 1.10, m1024w64 1.10
+== fault injection
+class             trials detected missed    sig  merkle   page
+control             1112        0   1112      0       0      0
+ct_bitflip          1111     1111      0      0       0   1111
+ct_overwrite        1111     1111      0      0       0   1111
+tag_bitflip         1111     1111      0      0    1111   1111
+page_swap           1111     1111      0      0    1111   1111
+cross_snapshot      1111     1111      0      0    1111   1111
+version_replay      1111     1111      0      0    1111   1111
+zero_page           1111     1111      0      0    1111   1111
+manifest_bitflip    1111     1111      0   1111       0      0
+clean pages: 0 of 131072 rejected (0.1 s); campaign 14.4 s
+wrote ../results/fault_injection_azure.csv
+== cold page cache (snapshot files evicted before every restore)
+mode            first_resp     touch     total  control       e2e  faults  (medians, ms; e2e = restore requested -> working set touched)
+file                459.90    242.62    702.20     2.92    705.07       0
+plain-eager         147.20    100.58    247.05  1062.09   1307.78       0
+plain-lazy          492.66    923.14   1421.95     5.46   1427.41   17851
+plain-prefetch      748.91     99.41    848.33     6.65    854.97       1
+enc-eager           246.74     99.97    346.73  1043.35   1391.05       0
+enc-lazy            484.05    917.07   1390.89    11.78   1402.76   17850
+enc-prefetch        752.44     99.35    851.91    14.06    866.08       0
+== 2026-11-14T16:29:23Z PHASE4C_DONE

@@ -1,0 +1,22 @@
+== 2026-11-01T13:16:09Z function rootfs
+staged 287M of packages
+/dev/loop0      974M  667M  240M  74% /home/azureuser/fc/ss/mnt
+wrote /home/azureuser/fc/rootfs-fn.ext4
+== workloads
+built json: working set small 1778 pages, large 9661 pages (18 s)
+  json  small warm    2.9 ms | file     21 ms (    0 f)  enc-eager      4 ms (    0 f)  enc-lazy     23 ms ( 1762 f)  enc-prefetch:small      4 ms (    2 f)  enc-prefetch:large      4 ms (    1 f)  | outputs identical: True
+  json  large warm  331.3 ms | file    505 ms (    0 f)  enc-eager    393 ms (    0 f)  enc-lazy    661 ms ( 9662 f)  enc-prefetch:small    642 ms ( 7889 f)  enc-prefetch:large    396 ms (    0 f)  | outputs identical: True
+built image: working set small 3311 pages, large 13555 pages (18 s)
+  image small warm   32.3 ms | file     89 ms (    0 f)  enc-eager     37 ms (    0 f)  enc-lazy     96 ms ( 3312 f)  enc-prefetch:small     38 ms (    1 f)  enc-prefetch:large     38 ms (    3 f)  | outputs identical: True
+  image large warm  386.4 ms | file    550 ms (    0 f)  enc-eager    448 ms (    0 f)  enc-lazy    768 ms (13544 f)  enc-prefetch:small    705 ms (10236 f)  enc-prefetch:large    449 ms (    1 f)  | outputs identical: True
+built ml: working set small 4041 pages, large 4798 pages (29 s)
+  ml    small warm   11.8 ms | file    136 ms (    0 f)  enc-eager     24 ms (    0 f)  enc-lazy    145 ms ( 4040 f)  enc-prefetch:small     25 ms (    4 f)  enc-prefetch:large     25 ms (    8 f)  | outputs identical: True
+  ml    large warm   29.3 ms | file    162 ms (    0 f)  enc-eager     48 ms (    0 f)  enc-lazy    205 ms ( 4796 f)  enc-prefetch:small     90 ms (  762 f)  enc-prefetch:large     49 ms (    1 f)  | outputs identical: True
+wrote 300 rows to /home/azureuser/securesnap/results/workloads_azure.csv
+== cold start breakdown (Key Vault)
+config          unwrap    start     load   resume     gate  request      e2e   (medians, ms)
+baseline           0.0      3.0      4.6     31.8      0.0    101.0    140.5
+secure            50.6    147.8     10.9     15.1      9.6     37.6    273.8
+secure+cache       0.3    147.0     10.9     13.3      9.6     37.7    218.7
+outputs identical: True; wrote /home/azureuser/securesnap/results/coldstart_azure.csv
+== 2026-11-01T13:21:26Z PHASE4B_DONE

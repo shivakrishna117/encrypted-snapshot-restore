@@ -1,0 +1,15 @@
+== 2026-11-01T12:06:14Z sweep
+built m256 w8: 3400 WS pages (34 s)
+  m256 w8: file 50  plain-eager 121  plain-lazy 156  enc-eager 216  enc-lazy 156  enc-prefetch 36
+built m256 w32: 11602 WS pages (32 s)
+  m256 w32: file 202  plain-eager 172  plain-lazy 533  enc-eager 269  enc-lazy 525  enc-prefetch 117
+built m256 w64: 17850 WS pages (30 s)
+  m256 w64: file 142  plain-eager 208  plain-lazy 904  enc-eager 305  enc-lazy 902  enc-prefetch 171
+built m256 w128: 35643 WS pages (29 s)
+  m256 w128: file 249  plain-eager 306  plain-lazy 1791  enc-eager 403  enc-lazy 1787  enc-prefetch 324
+built m512 w64: 17977 WS pages (29 s)
+  m512 w64: file 142  plain-eager 285  plain-lazy 886  enc-eager 479  enc-lazy 890  enc-prefetch 167
+built m1024 w64: 17847 WS pages (37 s)
+  m1024 w64: file 141  plain-eager 468  plain-lazy 900  enc-eager 859  enc-lazy 899  enc-prefetch 173
+wrote 360 rows to /home/azureuser/securesnap/results/sweep_azure.csv
+== 2026-11-01T12:13:10Z SWEEP_DONE

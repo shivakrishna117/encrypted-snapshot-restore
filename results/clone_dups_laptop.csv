@@ -1,0 +1,4 @@
+gate,clones,urandom_dup_rate,urandom_distinct,py_random_dup_rate,py_random_distinct,openssl_dup_rate,openssl_distinct,instance_id_dup_rate,instance_id_distinct,invoke_served,median_gate_ms
+none,1000,0.0,1000,1.0,1,1.0,1,1.0,1,0,0
+kernel,1000,0.0,1000,1.0,1,1.0,1,1.0,1,0,18.408
+full,1000,0.0,1000,0.0,1000,0.0,1000,0.0,1000,1000,16.903

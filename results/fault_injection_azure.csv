@@ -1,0 +1,11 @@
+class,trials,detected,missed,caught_sig,caught_merkle,caught_page
+control,1112,0,1112,0,0,0
+ct_bitflip,1111,1111,0,0,0,1111
+ct_overwrite,1111,1111,0,0,0,1111
+tag_bitflip,1111,1111,0,0,1111,1111
+page_swap,1111,1111,0,0,1111,1111
+cross_snapshot,1111,1111,0,0,1111,1111
+version_replay,1111,1111,0,0,1111,1111
+zero_page,1111,1111,0,0,1111,1111
+manifest_bitflip,1111,1111,0,1111,0,0
+clean_pages,131072,0,131072,0,0,0

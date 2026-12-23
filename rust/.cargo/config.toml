@@ -1,0 +1,4 @@
+# Compile AES-NI and carry-less multiply in directly instead of relying on runtime detection.
+# Only features the Azure D2s_v4 (Xeon 8272CL, Cascade Lake) also has: no VAES, so the same build runs on both.
+[build]
+rustflags = ["-C", "target-feature=+aes,+pclmulqdq,+sse2,+ssse3,+sse4.1,+avx2"]

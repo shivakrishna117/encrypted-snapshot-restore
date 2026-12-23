@@ -1,0 +1,15 @@
+== 2026-11-14T16:09:38Z function rootfs
+wrote /home/azureuser/fc/rootfs-fn.ext4
+== base snapshot under the Key Vault KEK + correctness
+snapshot ready in /home/azureuser/fc/ss/base
+Traceback (most recent call last):
+  File "/home/azureuser/securesnap/harness/gate_tests.py", line 55, in <module>
+    main()
+  File "/home/azureuser/securesnap/harness/gate_tests.py", line 29, in main
+    r = restore.restore_once(args.mode, requests=("invoke", "rng"), **OPTS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/azureuser/securesnap/harness/restore.py", line 169, in restore_once
+    fc.wait_for(uffd_sock, proc=handler)
+  File "/home/azureuser/securesnap/harness/fc.py", line 52, in wait_for
+    raise ConnectionError(f"process exited with rc {proc.returncode} before creating {path}")
+ConnectionError: process exited with rc 101 before creating /home/azureuser/fc/ss/run/uffd.sock
