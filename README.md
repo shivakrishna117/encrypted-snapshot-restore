@@ -1,7 +1,40 @@
 # Encrypted, Integrity-Verified Snapshot Restore for Serverless MicroVMs
 
-Encrypted, integrity-verified snapshot restore for Firecracker microVMs.
-Everything runs inside WSL (`Ubuntu`); official numbers come from an Azure VM (D4s_v4, eastasia).
+Serverless platforms start functions quickly by restoring a saved memory snapshot of a microVM.
+That snapshot can contain secrets, and a tampered one can compromise every VM started from it.
+This project encrypts and verifies Firecracker snapshots page by page, and loads the needed pages
+early so that restores stay fast.
+
+Course project, IIT Delhi (Oct to Nov 2026). Written in Rust and Python, measured on an Azure D4s_v4 VM.
+
+## Results
+
+| What was measured | Result |
+|---|---|
+| Encrypted restore, loading all pages first | 306 ms |
+| Encrypted restore, prefetching the working set | **175 ms** |
+| Unencrypted restore, same prefetching | 146 ms |
+| Injected faults detected (8 tamper types) | **8,888 of 8,888** |
+| Planted secrets found in the plain snapshot | 100 of 100 |
+| Planted secrets found in the encrypted snapshot | 0 of 100 |
+
+Restore times are medians of 100 runs, from the restore request to the end of the first request,
+with the snapshot already in the page cache. With a cold cache, the encrypted restore with
+prefetching takes 866 ms (5 runs).
+
+![Restore time by mode](plots/out/restore_modes_azure.png)
+
+The graph comes from a separate 10-run experiment, so its values differ slightly from the table.
+
+## How it works
+
+1. Each memory page is encrypted with AES-256-GCM.
+2. A Merkle root over the page tags goes into a signed manifest, so changed or swapped pages are detected.
+3. The data key is wrapped by Azure Key Vault, or by a local RSA key for testing.
+4. A Rust userfaultfd handler decrypts pages during restore and prefetches the recorded working set.
+5. Each clone gets fresh randomness before it serves requests, so clones do not share random state.
+
+Builds and runs happen in WSL (Ubuntu) or on the Azure VM.
 
 ## Layout
 
@@ -30,7 +63,7 @@ bash py.sh gate_tests.py                        # 5 reseed-gate checks
 bash phase3.sh 1000                             # clone-uniqueness and secret-scanner experiments
 bash fault_campaign.sh 10000                    # tamper campaign (offline)
 bash smoke4c.sh                                 # every performance experiment with 2 repetitions
-bash py.sh demo.py                              # the 4-step demo for the video
+bash py.sh demo.py                              # the 4-step demo
 bash py.sh ../plots/make_plots.py --tag laptop
 ```
 
